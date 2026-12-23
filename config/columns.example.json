@@ -1,0 +1,26 @@
+{
+  "meu_schema.CLIENTES": {
+    "primary_key": ["ID_CLIENTE"],
+    "columns": {
+      "ID_CLIENTE": "NUMBER(*,0)",
+      "NOME": "VARCHAR2(200)",
+      "LIMITE_CREDITO": "NUMBER(12,2)",
+      "DATA_CADASTRO": "DATE"
+    }
+  },
+  "meu_schema.VENDAS": {
+    "primary_key": ["ID_VENDA"],
+    "columns": {
+      "ID_VENDA": "NUMBER(*,0)",
+      "ID_CLIENTE": "NUMBER(*,0)",
+      "VALOR": "NUMBER(12,2)",
+      "DATA": "DATE",
+      "ATUALIZADO_EM": "TIMESTAMP(6) WITH TIME ZONE"
+    },
+    "snapshot": {
+      "where": "DATA >= DATE '2024-01-01'",
+      "order_by": "DATA DESC",
+      "limit": 5000
+    }
+  }
+}

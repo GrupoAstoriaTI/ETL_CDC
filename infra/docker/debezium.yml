@@ -1,0 +1,76 @@
+services:
+  # Coordenação do broker Kafka (modo Zookeeper, não KRaft)
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      # Dois listeners:
+      #   INTERNAL kafka:29092    -> containers da rede do compose (debezium, kafdrop, python-consumer)
+      #   EXTERNAL localhost:9092 -> clientes fora do Docker (main.py e benchmark rodando no host)
+      # Em servidor remoto, defina KAFKA_EXTERNAL_HOST com o IP/hostname anunciado aos clientes externos.
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://${KAFKA_EXTERNAL_HOST:-localhost}:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+
+  # Kafka Connect com o conector Oracle do Debezium (API REST em :8083)
+  debezium:
+    image: quay.io/debezium/connect:3.6.3.Final
+    container_name: debezium-connect
+    depends_on:
+      - kafka
+    ports:
+      - "8083:8083"
+    environment:
+      BOOTSTRAP_SERVERS: kafka:29092
+      GROUP_ID: 1
+      # Tópicos internos do Kafka Connect: config, offsets (posição SCN do conector) e status
+      CONFIG_STORAGE_TOPIC: kafka_configs
+      OFFSET_STORAGE_TOPIC: kafka_offsets
+      STATUS_STORAGE_TOPIC: kafka_statuses
+
+  # Interface web para inspecionar tópicos (http://localhost:9000)
+  kafdrop:
+      image: obsidiandynamics/kafdrop:latest
+      container_name: kafdrop
+      depends_on:
+        - kafka
+      ports:
+        - "9000:9000"
+      environment:
+        KAFKA_BROKERCONNECT: "kafka:29092"
+
+
+  python-consumer:
+    # Contexto de build = raiz do projeto
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+    container_name: cdc-python-consumer
+    depends_on:
+      - kafka
+      - debezium
+    env_file:
+      - ../../.env
+    # Credencial do GCP montada somente leitura (não entra na imagem)
+    volumes:
+      - ../../bigquery_credential.json:/app/bigquery_credential.json:ro
+    # Sobrescreve o .env com os endereços válidos dentro da rede do compose
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - DEBEZIUM_CONNECT_URL=http://debezium:8083
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/bigquery_credential.json

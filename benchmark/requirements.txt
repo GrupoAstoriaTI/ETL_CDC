@@ -1,0 +1,13 @@
+# Dependências dos scripts de benchmark (CDC x Full Load) e do ETL legado executado pelo wrapper.
+# O legado fixa cx-Oracle 8.3 / pandas 2.0.3, que não instalam no Python 3.13:
+# o wrapper usa python-oracledb (sucessor oficial do cx_Oracle, mesma API) e versões atuais do pandas.
+oracledb>=2.5
+psutil>=6.0
+python-dotenv>=1.0
+requests>=2.31
+google-cloud-bigquery>=3.25
+pandas>=2.2
+pandas-gbq>=0.23
+db-dtypes>=1.3
+pyarrow>=17
+SQLAlchemy>=2.0

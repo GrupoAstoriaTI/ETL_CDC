@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv-bench/
+venv/
+.pytest_cache/
+.coverage
+
+# Senhas e configurações locais
+.env
+bench.env
+bigquery_credential.json
+*credential*.json
+!*credential.example.json
+config/tables.json
+config/columns.json
+benchmark/setup_oracle.sql
+
+# Saídas do benchmark
+benchmark/resultados/
+benchmark/logs/
+benchmark/arquivo/
+*.log
+
+# ETL legado
+winthor/
+*.dmp
+*.dmp.gz
+
+# Ferramentas, IDE e SO
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

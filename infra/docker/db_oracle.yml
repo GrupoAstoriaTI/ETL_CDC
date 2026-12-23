@@ -1,0 +1,10 @@
+services:
+  # Oracle 23 Free para testes (CDB FREE / PDB FREEPDB1); grants em infra/oracle_setup.example.sql
+  oracle-db:
+    image: container-registry.oracle.com/database/free:latest
+    container_name: oracle-db
+    ports:
+      - "1521:1521"
+    # ORACLE_PWD (senha de SYS, SYSTEM e PDBADMIN) vem do .env da raiz
+    env_file:
+      - ../../.env

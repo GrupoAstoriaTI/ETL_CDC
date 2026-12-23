@@ -1,0 +1,21 @@
+# Segredos: entram no contêiner via env_file/volume do compose, nunca dentro da imagem
+.env
+bigquery_credential.json
+
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.vscode/
+.idea/
+*.log
+
+# Benchmark: credenciais de teste e resultados ficam fora da imagem
+.venv-bench/
+benchmark/bench.env
+benchmark/resultados/
+
+# Fora da imagem: legado, ferramentas e git
+winthor/
+.claude/
+.git/
